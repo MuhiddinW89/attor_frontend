@@ -27,10 +27,13 @@ const defaultApiUrl = import.meta.env.DEV
     ? "http://localhost:8080/api/v1"
     : "https://attor-backend-ho0o.onrender.com/api/v1";
 
+
 export const api = axios.create({
     baseURL: import.meta.env.VITE_API_URL || defaultApiUrl,
     withCredentials: true,
+    timeout: 15000,
 });
+
 
 api.interceptors.request.use((config) => {
     const method = config.method?.toUpperCase();
