@@ -46,6 +46,7 @@ export async function login(email: string, password: string) {
     const response = telegramData
         ? await api.post<LoginResponse>("/auth/telegram", { initData: telegramData, login: email, password })
         : await api.post<LoginResponse>("/auth/login", { email, password });
+    telegramData = null;
     return response.data;
 }
 
@@ -54,9 +55,14 @@ export async function openSession() {
         telegramData = launch;
         try {
             const { data } = await api.post<LoginResponse>("/auth/telegram", { initData: telegramData });
+            telegramData = null;
             setCSRFToken(data.csrf_token);
         } catch (error) {
-            if (axios.isAxiosError(error) && [401, 409].includes(error.response?.status ?? 0)) return null;
+            if (axios.isAxiosError(error) && error.response?.status === 409) return null;
+            if (axios.isAxiosError(error) && error.response?.status === 401) {
+                telegramData = null;
+                return null;
+            }
             throw error;
         }
     }

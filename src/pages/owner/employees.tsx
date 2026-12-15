@@ -55,21 +55,21 @@ export default function EmployeesPage() {
             {!change.member && <label>Login
                 <input name="login" required autoComplete="off" autoCapitalize="none"
                     pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{2,39}" placeholder="e.g. seller01" />
-                <small>3?40 characters. Start with a letter or number.</small>
+                <small>3-40 characters. Start with a letter or number.</small>
             </label>}
             {["reset", "create"].includes(change.action) && <label>New password
                 <input name="password" type="password" minLength={12} maxLength={72} required autoComplete="new-password" />
-                <small>12?72 bytes. Share privately with the employee.</small>
+                <small>12-72 bytes. Share privately with the employee.</small>
             </label>}
-            {change.member && change.action !== "enable" && <p>This signs the employee out on all devices {telegram ? "and unlinks Telegram" : ""}.</p>}
+            {change.member && change.action !== "enable" && <p>This signs the employee out on all devices{telegram ? " and unlinks Telegram" : ""}.</p>}
             {update.error && <p role="alert">{getAuthErrorMessage(update.error)}</p>}
             <div><button className="primary" disabled={update.isPending}>Confirm {change.action}</button>
-            <button type="button" disabled={update.isPending} onClick={() => setChange(null)}>Cancel</button></div>
+            <button type="button" disabled={update.isPending} onClick={() => { update.reset(); setChange(null); }}>Cancel</button></div>
         </form>}
-        {team.isPending && <p>Loading team?</p>}
+        {team.isPending && <p>Loading team...</p>}
         {team.error && <p role="alert">{getAuthErrorMessage(team.error)}</p>}
         {team.data?.map(member => <article key={member.id}>
-            <small>{member.role.toUpperCase()} ? {member.active ? "Active" : "Disabled"}{telegram && (member.linked ? " ? Telegram linked" : " ? Telegram not linked")}</small>
+            <small>{member.role.toUpperCase()} | {member.active ? "Active" : "Disabled"}{telegram && (member.linked ? " | Telegram linked" : " | Telegram not linked")}</small>
             <h2>{member.login}</h2>
             <div className="totals"><span>Sales <strong>{member.sales}</strong></span>
                 <span>Revenue <strong>{Number(member.revenue).toLocaleString("en-US", {maximumFractionDigits: 2})} UZS</strong></span></div>
