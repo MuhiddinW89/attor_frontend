@@ -3,7 +3,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../../app/auth-context";
 import { getAuthErrorMessage } from "../../services/auth";
 import { LoginRedirect } from "../../app/protected-route";
-import { Link } from "react-router-dom";
+import { telegramData } from "../../services/auth";
 import "./login.css";
 
 export default function LoginPage() {
@@ -12,6 +12,9 @@ export default function LoginPage() {
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
     const [submitting, setSubmitting] = useState(false);
+
+    if (auth.status === "error") return <main className="auth-message">Connection failed.<button onClick={() => void auth.refreshSession()}>Retry</button></main>;
+    if (auth.status === "loading") return <main className="login-page">Opening Attor... This may take a minute.</main>;
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -32,12 +35,12 @@ export default function LoginPage() {
             <form className="login-card" onSubmit={submit}>
                 <span className="login-brand">ATTOR</span>
                 <h1>Sign in</h1>
-                <p>Access your Attor workspace.</p>
+                <p>{telegramData ? "Sign in to link this Telegram account. Only use your own account." : "Use the login provided by your store owner."}</p>
 
-                <label htmlFor="login-email">Email</label>
+                <label htmlFor="login-email">Login</label>
                 <input
                     id="login-email"
-                    type="email"
+                    type="text" autoCapitalize="none" spellCheck={false}
                     autoComplete="username"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
@@ -67,10 +70,7 @@ export default function LoginPage() {
                 <button type="submit" disabled={submitting}>
                     {submitting ? "Signing in..." : "Sign in"}
                 </button>
-                <nav className="login-links" aria-label="Account options">
-                    <Link to="/register">Create owner account</Link>
-                    <Link to="/forgot-password">Forgot password?</Link>
-                </nav>
+
             </form>
         </main>
     );

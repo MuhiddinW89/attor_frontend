@@ -23,15 +23,12 @@ export function clearCSRFToken() {
     }
 }
 
-const defaultApiUrl = import.meta.env.DEV
-    ? "http://localhost:8080/api/v1"
-    : "https://attor-backend-ho0o.onrender.com/api/v1";
-
-
 export const api = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || defaultApiUrl,
+    baseURL: import.meta.env.DEV
+        ? import.meta.env.VITE_API_URL || "http://localhost:8080/api/v1"
+        : "/api/v1",
     withCredentials: true,
-    timeout: 15000,
+    timeout: 75000,
 });
 
 
@@ -56,6 +53,7 @@ api.interceptors.response.use(
         if (
             axios.isAxiosError(error) &&
             error.response?.status === 401 &&
+            !["/auth/login", "/auth/telegram"].includes(error.config?.url ?? "") &&
             typeof window !== "undefined"
         ) {
             clearCSRFToken();

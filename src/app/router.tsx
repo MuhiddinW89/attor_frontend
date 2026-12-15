@@ -11,14 +11,7 @@ import AnalyticsPage from "../pages/analytics/page";
 import EmployeeDashboardPage from "../pages/employee/page";
 import LoginPage from "../pages/login/page";
 import EmployeesPage from "../pages/owner/employees";
-import {
-    AcceptInvitationPage,
-    CreateOwnerAccountPage,
-    ForgotPasswordPage,
-    ResendVerificationPage,
-    ResetPasswordPage,
-    VerifyEmailPage,
-} from "../pages/auth/flows";
+import Account from "../pages/owner/account";
 import {
     LegacyRoute,
     RequireRole,
@@ -35,33 +28,10 @@ export const router = createBrowserRouter([
                 element: <LoginPage />,
             },
             {
-                path: "register",
-                element: <CreateOwnerAccountPage />,
-            },
-            {
-                path: "verify-email",
-                element: <VerifyEmailPage />,
-            },
-            {
-                path: "resend-verification",
-                element: <ResendVerificationPage />,
-            },
-            {
-                path: "forgot-password",
-                element: <ForgotPasswordPage />,
-            },
-            {
-                path: "reset-password",
-                element: <ResetPasswordPage />,
-            },
-            {
-                path: "accept-invitation",
-                element: <AcceptInvitationPage />,
-            },
-            {
                 path: "owner",
                 element: <RequireRole role="owner" />,
                 children: [
+                    { path: "account", element: <Account /> },
                     { index: true, element: <DashboardPage /> },
                     { path: "analytics", element: <AnalyticsPage /> },
                     { path: "employees", element: <EmployeesPage /> },
@@ -75,6 +45,7 @@ export const router = createBrowserRouter([
                 path: "employee",
                 element: <RequireRole role="employee" />,
                 children: [
+                    { path: "account", element: <Account /> },
                     { index: true, element: <EmployeeDashboardPage /> },
                     { path: "clients", element: <ClientsListPage /> },
                     { path: "clients/:id", element: <ClientPage /> },

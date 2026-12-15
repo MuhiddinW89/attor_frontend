@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import {
     useCallback,
     useEffect,
@@ -15,12 +16,14 @@ import {
 import {
     getAuthErrorMessage,
     getCurrentUser,
+    openSession,
     login as requestLogin,
     logout as requestLogout,
 } from "../services/auth";
 import { AuthContext, type AuthState } from "./auth-context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+    const cache = useQueryClient();
     const [state, setState] = useState<AuthState>({
         status: "loading",
         user: null,
@@ -31,8 +34,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const loadSession = useCallback(async () => {
         const requestId = ++sessionRequestId.current;
         try {
-            const user = await getCurrentUser();
+            const user = await openSession();
             if (requestId !== sessionRequestId.current) return;
+            if (!user) {
+                clearCSRFToken();
+                setState({ status: "unauthenticated", user: null, error: null });
+                return;
+            }
             setState({ status: "authenticated", user, error: null });
         } catch (error) {
             if (requestId !== sessionRequestId.current) return;
@@ -64,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }, 0);
 
         function handleUnauthorized() {
+            cache.clear();
             sessionRequestId.current += 1;
             setState({
                 status: "unauthenticated",
@@ -77,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             window.clearTimeout(timeoutId);
             window.removeEventListener(unauthorizedEvent, handleUnauthorized);
         };
-    }, [loadSession]);
+    }, [loadSession, cache]);
 
     const login = useCallback(async (email: string, password: string) => {
         const requestId = ++sessionRequestId.current;
@@ -97,9 +106,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const logout = useCallback(async () => {
         sessionRequestId.current += 1;
         await requestLogout();
+        cache.clear();
         clearCSRFToken();
         setState({ status: "unauthenticated", user: null, error: null });
-    }, []);
+    }, [cache]);
 
     const value = useMemo(
         () => ({ ...state, refreshSession, login, logout }),

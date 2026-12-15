@@ -1,5 +1,5 @@
 import axios from "axios";
-import { api } from "./api";
+import { api, setCSRFToken } from "./api";
 
 export type UserRole = "owner" | "employee";
 
@@ -17,6 +17,8 @@ export interface CurrentUser {
     store_id: string;
     role: UserRole;
     expires_at: string;
+    csrf_token?: string;
+    telegram_enabled?: boolean;
 }
 
 interface LoginResponse {
@@ -27,88 +29,42 @@ interface LoginResponse {
     csrf_token: string;
 }
 
-interface MessageResponse {
-    message: string;
-}
+const launch = new URLSearchParams(location.hash.slice(1)).get("tgWebAppData");
+export let telegramData: string | null = null;
 
-interface VerificationResponse {
-    completion_token: string;
+async function check<T>(path: string) {
+    try {
+        return await api.get<T>(path);
+    } catch (error) {
+        if (!axios.isAxiosError(error) || (error.response && error.response.status < 500)) throw error;
+        await new Promise(resolve => setTimeout(resolve, 1800));
+        return api.get<T>(path);
+    }
 }
 
 export async function login(email: string, password: string) {
-    const response = await api.post<LoginResponse>("/auth/login", {
-        email,
-        password,
-    });
+    const response = telegramData
+        ? await api.post<LoginResponse>("/auth/telegram", { initData: telegramData, login: email, password })
+        : await api.post<LoginResponse>("/auth/login", { email, password });
     return response.data;
 }
 
-export async function registerOwner(email: string, password: string, turnstileToken: string) {
-    if (!turnstileToken.trim()) {
-        throw new Error("Complete the security check before creating an account.");
+export async function openSession() {
+    if (launch && (await check<{telegram: boolean}>("/auth/features")).data.telegram) {
+        telegramData = launch;
+        try {
+            const { data } = await api.post<LoginResponse>("/auth/telegram", { initData: telegramData });
+            setCSRFToken(data.csrf_token);
+        } catch (error) {
+            if (axios.isAxiosError(error) && [401, 409].includes(error.response?.status ?? 0)) return null;
+            throw error;
+        }
     }
-    const response = await api.post<MessageResponse>("/auth/register", {
-        email,
-        password,
-        turnstile_token: turnstileToken,
-    });
-    return response.data;
-}
-
-export async function verifyOwnerEmail(token: string) {
-    const response = await api.post<VerificationResponse>("/auth/verify-email", {
-        token,
-    });
-    return response.data;
-}
-
-export async function resendVerification(email: string) {
-    const response = await api.post<MessageResponse>("/auth/resend-verification", {
-        email,
-    });
-    return response.data;
-}
-
-export async function completeOwnerRegistration(
-    completionToken: string,
-    storeName: string,
-) {
-    const response = await api.post<MessageResponse>(
-        "/auth/complete-owner-registration",
-        { completion_token: completionToken, store_name: storeName },
-    );
-    return response.data;
-}
-
-export async function requestPasswordReset(email: string) {
-    const response = await api.post<MessageResponse>("/auth/forgot-password", {
-        email,
-    });
-    return response.data;
-}
-
-export async function resetPassword(token: string, password: string) {
-    await api.post("/auth/reset-password", { token, password });
-}
-
-export async function acceptEmployeeInvitation(token: string, password: string) {
-    const response = await api.post<MessageResponse>("/auth/accept-invitation", {
-        token,
-        password,
-    });
-    return response.data;
-}
-
-export async function inviteEmployee(email: string) {
-    const response = await api.post<MessageResponse>("/employees/invitations", {
-        email,
-    });
-    return response.data;
+    return getCurrentUser();
 }
 
 export async function getCurrentUser(): Promise<CurrentUser> {
-    const response = await api.get<CurrentUser>("/auth/me");
-    const user = response.data;
+    const { data: user } = await check<CurrentUser>("/auth/me");
 
     if (
         !user.user_id ||
@@ -118,6 +74,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
         throw new Error("The server returned an invalid user session.");
     }
 
+    if (user.csrf_token) setCSRFToken(user.csrf_token);
     return user;
 }
 

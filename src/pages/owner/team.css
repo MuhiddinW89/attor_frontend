@@ -1,0 +1,16 @@
+.team { width: min(100%, 760px); margin: auto; padding: 32px 18px 80px; color: var(--text); }
+.team small, .team p { color: var(--text-muted); line-height: 1.6; }
+.team > small { color: var(--gold); letter-spacing: .16em; }
+.team h1, .team h2 { margin: 8px 0; overflow-wrap: anywhere; }
+.team p { margin-bottom: 18px; }
+.team article, .team form { padding: 20px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; margin-top: 18px; }
+.team div { display:flex; flex-wrap:wrap; gap:10px; }
+.team .totals { gap: 32px; margin: 20px 0; color: var(--text-muted); }
+.team strong { display:block; color: var(--text); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.team label { display: grid; gap: 8px; margin-bottom: 20px; }
+.team input, .team button { font-size: 16px; padding: 11px 14px; min-height: 44px; border-radius: 10px; border: 1px solid #555; color: inherit; background: var(--bg); min-width: 0; }
+.team button { cursor: pointer; font-size: 14px; }
+.team .primary { color: #151515; background: var(--gold); font-weight: 650; }
+.team [role=alert] { color: #ffaaaa; }
+.team [role=status] { color: var(--success); }
+.team button:disabled { opacity: .6; }

@@ -35,7 +35,7 @@ export function RoleHomeRedirect() {
     const auth = useAuth();
 
     if (auth.status === "loading") {
-        return <AuthStateMessage message="Checking your session..." />;
+        return <AuthStateMessage message="Opening Attor... The first connection may take a minute." />;
     }
     if (auth.status === "error") {
         return (
@@ -76,7 +76,7 @@ export function RequireRole({ role }: { role: UserRole }) {
     const [loggingOut, setLoggingOut] = useState(false);
 
     if (auth.status === "loading") {
-        return <AuthStateMessage message="Checking your session..." />;
+        return <AuthStateMessage message="Opening Attor... The first connection may take a minute." />;
     }
     if (auth.status === "error") {
         return (
@@ -138,6 +138,7 @@ export function RequireRole({ role }: { role: UserRole }) {
                     {role === "employee" && (
                         <Link to="/employee/clients">Clients</Link>
                     )}
+                    <Link to={`/${role}/account`}>Account</Link>
                 </nav>
                 <span className="auth-identity">
                     {auth.user.role === "owner" ? "Owner" : "Employee"}
@@ -167,7 +168,7 @@ export function LegacyRoute({ destination }: { destination: string }) {
     const { id } = useParams();
 
     if (auth.status === "loading") {
-        return <AuthStateMessage message="Checking your session..." />;
+        return <AuthStateMessage message="Opening Attor... The first connection may take a minute." />;
     }
     if (auth.status === "error") {
         return (
